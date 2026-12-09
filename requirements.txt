@@ -1,0 +1,8 @@
+pypdf[image]
+langchain-core
+langchain[openai,anthropic]
+pydantic
+python-dotenv
+pymupdf
+Pillow
+mcp>=2,<3
