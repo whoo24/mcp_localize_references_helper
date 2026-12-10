@@ -1,7 +1,6 @@
 import json
 import os
 import re
-from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -15,6 +14,7 @@ from extract_pdf import (
 from langchain.chat_models import init_chat_model
 from langchain.messages import HumanMessage, SystemMessage
 from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
 from pydantic import ValidationError
 
 PROJECTS_DIR = Path(__file__).resolve().parents[1] / "projects"
@@ -352,6 +352,25 @@ def list_character_names(project_id: str) -> list[str]:
 
     return [character.name for character in references.characters]
 
+@mcp.tool(
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            open_world_hint=False,
+        )
+)
+def list_project_documents(project_id: str) -> list[str]:
+    """List document files in the project's document folder."""
+    documents_dir = _project_dir(project_id=project_id)
+
+    try:
+        return sorted(
+            path.name 
+            for path in documents_dir.iterdir()
+            if path.is_file()
+        )
+    except FileNotFoundError:
+        return []
 
 if __name__ == "__main__":
     load_dotenv()
